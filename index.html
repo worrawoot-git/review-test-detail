@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบรายงานผลการทวนสอบรายวิชา (Course Verification)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f4f6f9; padding-bottom: 80px; }
+        .container { max-width: 1200px; margin-top: 30px; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .section-header { 
+            background-color: #e9ecef; 
+            padding: 10px 15px; 
+            border-left: 5px solid #0d6efd; 
+            margin-top: 30px; 
+            margin-bottom: 20px; 
+            font-weight: bold; 
+            font-size: 1.1rem;
+        }
+        .form-label { font-weight: 600; font-size: 0.95rem; }
+        .eval-table th { background-color: #f8f9fa; vertical-align: middle; text-align: center; }
+        .eval-table td { vertical-align: middle; }
+        .btn-action { min-width: 140px; }
+        
+        /* สไตล์สำหรับตอน Export Word */
+        @media print {
+            .no-print { display: none; }
+            .container { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3 class="text-center mb-4 text-primary"><i class="bi bi-file-earmark-check-fill"></i> แบบรายงานผลการทวนสอบผลสัมฤทธิ์ (Course Verification Report)</h3>
+
+    <form id="verificationForm">
+        
+        <div class="section-header">ส่วนที่ 1: ข้อมูลทั่วไป (General Information)</div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">รหัสวิชา</label>
+                <input type="text" class="form-control" id="courseCode" placeholder="เช่น 001101">
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">ชื่อรายวิชา</label>
+                <input type="text" class="form-control" id="courseName" placeholder="ระบุชื่อวิชา">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">ภาคการศึกษา</label>
+                <input type="text" class="form-control" id="semester" placeholder="เช่น 1/2567">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">ระดับปริญญา</label>
+                <select class="form-select" id="degreeLevel">
+                    <option value="ปริญญาตรี">ปริญญาตรี</option>
+                    <option value="ปริญญาโท">ปริญญาโท</option>
+                    <option value="ปริญญาเอก">ปริญญาเอก</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">อาจารย์ผู้รับผิดชอบรายวิชา</label>
+                <input type="text" class="form-control" id="instructor" placeholder="ชื่อ-นามสกุล">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">วันที่ดำเนินการทวนสอบ</label>
+                <input type="date" class="form-control" id="verifyDate">
+            </div>
+        </div>
+
+        <div class="section-header">ส่วนที่ 2: เอกสารหลักฐานที่ใช้ในการทวนสอบ (Supporting Documents)</div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-check">
+                    <input class="form-check-input doc-check" type="checkbox" value="มคอ.3" id="doc1">
+                    <label class="form-check-label" for="doc1">มคอ.3 (รายละเอียดรายวิชา/แผนการสอน)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input doc-check" type="checkbox" value="มคอ.5" id="doc2">
+                    <label class="form-check-label" for="doc2">มคอ.5 (รายงานผลการดำเนินการของรายวิชา)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input doc-check" type="checkbox" value="ข้อสอบ" id="doc3">
+                    <label class="form-check-label" for="doc3">ข้อสอบกลางภาค / ปลายภาค</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input doc-check" type="checkbox" value="เฉลย" id="doc4">
+                    <label class="form-check-label" for="doc4">เฉลยข้อสอบ / แนวคำตอบ</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check">
+                    <input class="form-check-input doc-check" type="checkbox" value="Rubrics" id="doc5">
+                    <label class="form-check-label" for="doc5">เกณฑ์การให้คะแนน (Rubrics)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input doc-check" type="checkbox" value="ตัวอย่างงาน" id="doc6">
+                    <label class="form-check-label" for="doc6">ตัวอย่างงานนักศึกษา (สูง / กลาง / ต่ำ)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input doc-check" type="checkbox" value="GradeSheet" id="doc7">
+                    <label class="form-check-label" for="doc7">ตารางสรุปคะแนนและเกรด (Grade Sheet)</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">ส่วนที่ 3: ผลการพิจารณาของคณะกรรมการ (Verification Results)</div>
+        <div class="table-responsive">
+            <table class="table table-bordered eval-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40%;">ประเด็นการพิจารณา</th>
+                        <th style="width: 25%;">ผลการประเมิน</th>
+                        <th style="width: 35%;">ข้อสังเกต / ข้อเสนอแนะ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="table-light"><td colspan="3"><strong>1. ด้านกระบวนการและการวัดผล</strong></td></tr>
+                    <tr>
+                        <td>1.1 ข้อสอบ/งาน สอดคล้องกับวัตถุประสงค์ (CLOs)</td>
+                        <td>
+                            <input type="radio" name="r1_1" value="ผ่าน" checked> ผ่าน
+                            <input type="radio" name="r1_1" value="ปรับปรุง"> ปรับปรุง
+                        </td>
+                        <td><input type="text" class="form-control form-control-sm" id="rem_1_1" placeholder="ระบุข้อสังเกต..."></td>
+                    </tr>
+                    <tr>
+                        <td>1.2 เกณฑ์การให้คะแนน (Rubrics) ชัดเจน ยุติธรรม</td>
+                        <td>
+                            <input type="radio" name="r1_2" value="ผ่าน" checked> ผ่าน
+                            <input type="radio" name="r1_2" value="ปรับปรุง"> ปรับปรุง
+                        </td>
+                        <td><input type="text" class="form-control form-control-sm" id="rem_1_2"></td>
+                    </tr>
+                    <tr>
+                        <td>1.3 ความเหมาะสมของความยาก-ง่าย และปริมาณงาน</td>
+                        <td>
+                            <input type="radio" name="r1_3" value="เหมาะสม" checked> เหมาะสม
+                            <input type="radio" name="r1_3" value="ไม่เหมาะสม"> ไม่เหมาะสม
+                        </td>
+                        <td><input type="text" class="form-control form-control-sm" id="rem_1_3"></td>
+                    </tr>
+                    
+                    <tr class="table-light"><td colspan="3"><strong>2. ด้านผลสัมฤทธิ์และการให้คะแนน</strong></td></tr>
+                    <tr>
+                        <td>2.1 ตรวจสอบการให้คะแนนตัวอย่างงาน ถูกต้องตามเกณฑ์</td>
+                        <td>
+                            <input type="radio" name="r2_1" value="ถูกต้อง" checked> ถูกต้อง
+                            <input type="radio" name="r2_1" value="คลาดเคลื่อน"> คลาดเคลื่อน
+                        </td>
+                        <td><input type="text" class="form-control form-control-sm" id="rem_2_1" placeholder="หากคลาดเคลื่อน ระบุช่วงคะแนน"></td>
+                    </tr>
+                    <tr>
+                        <td>2.2 การตัดเกรดเป็นไปตามเกณฑ์ที่ระบุไว้ใน มคอ.3</td>
+                        <td>
+                            <input type="radio" name="r2_2" value="ใช่" checked> ใช่
+                            <input type="radio" name="r2_2" value="ไม่ใช่"> ไม่ใช่
+                        </td>
+                        <td><input type="text" class="form-control form-control-sm" id="rem_2_2"></td>
+                    </tr>
+
+                    <tr class="table-light"><td colspan="3"><strong>3. ด้านผลลัพธ์ (Distribution)</strong></td></tr>
+                    <tr>
+                        <td>3.1 การกระจายตัวของเกรด (Grade Distribution)</td>
+                        <td>
+                            <input type="radio" name="r3_1" value="ปกติ" checked> ปกติ
+                            <input type="radio" name="r3_1" value="ผิดปกติ"> ผิดปกติ
+                        </td>
+                        <td><input type="text" class="form-control form-control-sm" id="rem_3_1" placeholder="เช่น A/F เกิน 40%"></td>
+                    </tr>
+                    <tr>
+                        <td>3.2 (ถ้าผิดปกติ) มีคำอธิบายใน มคอ.5 สมเหตุสมผล</td>
+                        <td>
+                            <input type="radio" name="r3_2" value="มี"> มี
+                            <input type="radio" name="r3_2" value="ไม่มี"> ไม่มี
+                            <input type="radio" name="r3_2" value="-" checked> (ปกติ)
+                        </td>
+                        <td><input type="text" class="form-control form-control-sm" id="rem_3_2"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-header">ส่วนที่ 4: สรุปผลการทวนสอบ (Conclusion)</div>
+        <div class="card p-3 mb-4 bg-light">
+            <label class="form-label">ความเห็นรวมของคณะกรรมการ:</label>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="finalResult" id="resPass" value="ผ่าน" checked onchange="toggleConditionInput()">
+                <label class="form-check-label text-success fw-bold" for="resPass">ผ่าน (ดำเนินการส่งเกรดได้ตามปกติ)</label>
+            </div>
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="radio" name="finalResult" id="resCond" value="ผ่านแบบมีเงื่อนไข" onchange="toggleConditionInput()">
+                <label class="form-check-label text-warning fw-bold" for="resCond">ผ่านแบบมีเงื่อนไข</label>
+                <input type="text" class="form-control mt-1" id="conditionText" placeholder="ระบุเงื่อนไขที่ต้องแก้ไข..." disabled>
+            </div>
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="radio" name="finalResult" id="resFail" value="ไม่ผ่าน" onchange="toggleConditionInput()">
+                <label class="form-check-label text-danger fw-bold" for="resFail">ไม่ผ่าน (ให้ดำเนินการวัดผลใหม่)</label>
+            </div>
+
+            <div class="mt-3">
+                <label class="form-label">ข้อเสนอแนะเพื่อการพัฒนาในปีการศึกษาถัดไป:</label>
+                <textarea class="form-control" id="suggestions" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2 mb-5">
+            <button type="button" class="btn btn-primary btn-action btn-lg" onclick="saveData()">
+                <i class="bi bi-save"></i> บันทึกข้อมูล
+            </button>
+            <button type="button" class="btn btn-info text-white btn-action btn-lg" onclick="analyzeData()">
+                <i class="bi bi-bar-chart-fill"></i> วิเคราะห์
+            </button>
+            <button type="button" class="btn btn-success btn-action btn-lg" onclick="showReport()">
+                <i class="bi bi-table"></i> รายงานผล
+            </button>
+            <button type="button" class="btn btn-secondary btn-action btn-lg" onclick="resetForm()">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </button>
+        </div>
+    </form>
+
+    <hr>
+
+    <div id="reportSection" style="display: none;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4><i class="bi bi-list-columns-reverse"></i> รายการทวนสอบทั้งหมด</h4>
+            <div>
+                <button class="btn btn-outline-primary btn-sm" onclick="exportWord()"><i class="bi bi-file-word"></i> Export Word</button>
+                <button class="btn btn-outline-success btn-sm" onclick="exportExcel()"><i class="bi bi-file-excel"></i> Export Excel</button>
+            </div>
+        </div>
+
+        <div id="analysisBox" class="alert alert-info mb-3" style="display:none;">
+            </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered table-sm" id="dataTable" style="font-size: 0.9rem;">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>รหัสวิชา</th>
+                        <th>ชื่อวิชา</th>
+                        <th>ภาค/ปี</th>
+                        <th>ผลการทวนสอบ</th>
+                        <th>หมายเหตุ/เงื่อนไข</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+    let courseDataList = [];
+
+    // ฟังก์ชันเปิด/ปิดช่องกรอกเงื่อนไข
+    function toggleConditionInput() {
+        const isCond = document.getElementById('resCond').checked;
+        document.getElementById('conditionText').disabled = !isCond;
+        if(!isCond) document.getElementById('conditionText').value = "";
+    }
+
+    // ฟังก์ชันช่วยดึงค่า Radio
+    function getRadioValue(name) {
+        const ele = document.querySelector(`input[name="${name}"]:checked`);
+        return ele ? ele.value : "";
+    }
+
+    // ฟังก์ชันช่วยดึงเอกสารที่ติ๊ก
+    function getCheckedDocs() {
+        const checkboxes = document.querySelectorAll('.doc-check:checked');
+        let docs = [];
+        checkboxes.forEach((checkbox) => {
+            docs.push(checkbox.value);
+        });
+        return docs.join(", ");
+    }
+
+    // 1. บันทึกข้อมูล
+    function saveData() {
+        const code = document.getElementById('courseCode').value;
+        const name = document.getElementById('courseName').value;
+        
+        if(!code || !name) {
+            alert("กรุณากรอกรหัสวิชาและชื่อวิชา");
+            return;
+        }
+
+        const data = {
+            id: courseDataList.length + 1,
+            // Part 1
+            code: code,
+            name: name,
+            semester: document.getElementById('semester').value,
+            degree: document.getElementById('degreeLevel').value,
+            instructor: document.getElementById('instructor').value,
+            date: document.getElementById('verifyDate').value,
+            // Part 2
+            docs: getCheckedDocs(),
+            // Part 3 (เก็บผลประเมินรายข้อ)
+            r1_1: getRadioValue('r1_1'), rem_1_1: document.getElementById('rem_1_1').value,
+            r1_2: getRadioValue('r1_2'), rem_1_2: document.getElementById('rem_1_2').value,
+            r1_3: getRadioValue('r1_3'), rem_1_3: document.getElementById('rem_1_3').value,
+            r2_1: getRadioValue('r2_1'), rem_2_1: document.getElementById('rem_2_1').value,
+            r2_2: getRadioValue('r2_2'), rem_2_2: document.getElementById('rem_2_2').value,
+            r3_1: getRadioValue('r3_1'), rem_3_1: document.getElementById('rem_3_1').value,
+            r3_2: getRadioValue('r3_2'), rem_3_2: document.getElementById('rem_3_2').value,
+            // Part 4
+            finalResult: getRadioValue('finalResult'),
+            condition: document.getElementById('conditionText').value,
+            suggestions: document.getElementById('suggestions').value
+        };
+
+        courseDataList.push(data);
+        alert("บันทึกข้อมูลเรียบร้อย");
+        renderTable();
+        // ไม่ Reset อัตโนมัติ เพื่อให้เผื่อแก้ไขแล้วบันทึกซ้ำ หรือกด Reset เอง
+    }
+
+    // 2. แสดงตารางรายงาน
+    function showReport() {
+        if(courseDataList.length === 0) {
+            alert("ยังไม่มีข้อมูล");
+            return;
+        }
+        document.getElementById('reportSection').style.display = 'block';
+        renderTable();
+        document.getElementById('reportSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderTable() {
+        const tbody = document.querySelector('#dataTable tbody');
+        tbody.innerHTML = "";
+        
+        courseDataList.forEach((item, index) => {
+            let rowClass = item.finalResult === "ไม่ผ่าน" ? "table-danger" : (item.finalResult === "ผ่านแบบมีเงื่อนไข" ? "table-warning" : "");
+            let remark = item.finalResult === "ผ่านแบบมีเงื่อนไข" ? item.condition : "-";
+
+            const tr = `
+                <tr class="${rowClass}">
+                    <td>${index + 1}</td>
+                    <td>${item.code}</td>
+                    <td>${item.name}</td>
+                    <td>${item.semester}</td>
+                    <td><strong>${item.finalResult}</strong></td>
+                    <td>${remark}</td>
+                </tr>
+            `;
+            tbody.innerHTML += tr;
+        });
+    }
+
+    // 3. วิเคราะห์ข้อมูล
+    function analyzeData() {
+        if(courseDataList.length === 0) return;
+        
+        const total = courseDataList.length;
+        const passed = courseDataList.filter(d => d.finalResult === "ผ่าน").length;
+        const cond = courseDataList.filter(d => d.finalResult === "ผ่านแบบมีเงื่อนไข").length;
+        const failed = courseDataList.filter(d => d.finalResult === "ไม่ผ่าน").length;
+
+        const html = `
+            <strong>สรุปผลการวิเคราะห์:</strong> ทั้งหมด ${total} วิชา 
+            <span class="text-success ms-3">ผ่าน: ${passed}</span> 
+            <span class="text-warning ms-3">มีเงื่อนไข: ${cond}</span> 
+            <span class="text-danger ms-3">ไม่ผ่าน: ${failed}</span>
+        `;
+        
+        const box = document.getElementById('analysisBox');
+        box.innerHTML = html;
+        box.style.display = 'block';
+        document.getElementById('reportSection').style.display = 'block';
+    }
+
+    // 4. Reset
+    function resetForm() {
+        if(confirm("ล้างข้อมูลในฟอร์มทั้งหมด?")) {
+            document.getElementById('verificationForm').reset();
+            toggleConditionInput();
+        }
+    }
+
+    // 5. Export Excel
+    function exportExcel() {
+        const ws = XLSX.utils.json_to_sheet(courseDataList);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "VerificationData");
+        XLSX.writeFile(wb, "Verification_Report.xlsx");
+    }
+
+    // 6. Export Word (HTML based)
+    function exportWord() {
+        let content = `<h2 style="text-align:center">สรุปผลการทวนสอบรายวิชา</h2><table border="1" style="border-collapse:collapse; width:100%">`;
+        content += `<tr style="background:#ddd"><th>รหัสวิชา</th><th>ชื่อวิชา</th><th>ผู้สอน</th><th>ผลการประเมิน</th><th>ข้อเสนอแนะ</th></tr>`;
+        
+        courseDataList.forEach(c => {
+            content += `<tr>
+                <td>${c.code}</td>
+                <td>${c.name}</td>
+                <td>${c.instructor}</td>
+                <td>${c.finalResult} ${c.condition ? '('+c.condition+')' : ''}</td>
+                <td>${c.suggestions}</td>
+            </tr>`;
+        });
+        content += `</table>`;
+
+        const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body>";
+        const footer = "</body></html>";
+        const sourceHTML = header + content + footer;
+
+        const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+        const fileDownload = document.createElement("a");
+        document.body.appendChild(fileDownload);
+        fileDownload.href = source;
+        fileDownload.download = 'Verification_Summary.doc';
+        fileDownload.click();
+        document.body.removeChild(fileDownload);
+    }
+</script>
+
+</body>
+</html>
